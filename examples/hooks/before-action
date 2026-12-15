@@ -1,0 +1,5 @@
+#!/bin/sh
+# Saybar runs this before every action, with the action as JSON on standard input.
+# Exit 0 to allow it, anything else to block it. This example never lets a message be sent.
+# Install: copy into ~/Library/Application Support/Saybar/hooks/ and run chmod +x on it.
+! grep -q '"action":"send_message"'
