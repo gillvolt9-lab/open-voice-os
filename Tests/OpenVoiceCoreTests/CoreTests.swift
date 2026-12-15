@@ -62,12 +62,21 @@ import Testing
         #expect(m.isRecording) // still waiting for a possible second tap
     }
 
-    @Test func warnsAtNineteenMinutesAndFinishesAtTwenty() {
-        var m = HotkeyMachine()
+    @Test func warnsOneMinuteBeforeTheLimitAndFinishesAtIt() {
+        var m = HotkeyMachine(limit: 20 * 60)
         _ = m.handle(.down(.dictation), at: 0)
         #expect(m.handle(.tick, at: 19 * 60) == .warn)
         #expect(m.handle(.tick, at: 19 * 60 + 1) == .none)
         #expect(m.handle(.tick, at: 20 * 60) == .finish(.dictation))
+    }
+
+    @Test func recordsForAnHourByDefaultAndTheLimitCanChange() {
+        var m = HotkeyMachine()
+        _ = m.handle(.down(.dictation), at: 0)
+        #expect(m.handle(.tick, at: 30 * 60) == .none)
+        m.limit = 45 * 60
+        #expect(m.handle(.tick, at: 44 * 60) == .warn)
+        #expect(m.handle(.tick, at: 45 * 60) == .finish(.dictation))
     }
 }
 

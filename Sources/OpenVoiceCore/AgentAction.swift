@@ -12,6 +12,8 @@ public struct AgentAction: Equatable, Sendable {
         case draftEmail = "draft_email", sendMessage = "send_message"
         case music, runShortcut = "run_shortcut", askAgent = "ask_coding_agent"
         case remember, schedule, mcp
+        /// Only ever set by a spoken "scratch that", never offered to the language model.
+        case undo = "undo_dictation"
 
         /// Looks something up and changes nothing, so its result can be handed back to the model.
         var mainField: String? {
@@ -87,7 +89,7 @@ public struct AgentAction: Equatable, Sendable {
             true
         case .openApp, .openURL, .webSearch, .webAnswer, .weather, .showMap, .music:
             untrustedContext
-        case .answer, .edit, .readCalendar, .readReminders, .readMail, .findFiles:
+        case .answer, .edit, .readCalendar, .readReminders, .readMail, .findFiles, .undo:
             false
         }
     }
@@ -134,7 +136,7 @@ public struct AgentAction: Equatable, Sendable {
         case .remember: ["fact"]
         case .schedule: ["prompt", "time"]
         case .mcp: ["server", "tool"]
-        case .weather, .readCalendar, .readReminders, .readMail: []
+        case .weather, .readCalendar, .readReminders, .readMail, .undo: []
         }
         return required.first { args[$0, default: ""].isEmpty }
     }

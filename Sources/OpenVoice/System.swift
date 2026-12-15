@@ -48,6 +48,9 @@ enum FocusedApp {
         if board.changeCount == ours { restore(saved, to: board) }
     }
 
+    /// ⌘Z in the front app.
+    static func undo() { press(CGKeyCode(kVK_ANSI_Z)) }
+
     static func copy(_ text: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)

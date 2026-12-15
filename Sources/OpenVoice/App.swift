@@ -85,6 +85,8 @@ private struct MenuContent: View {
         Button("Copy last result") { FocusedApp.copy(model.lastText) }
             .disabled(model.lastText.isEmpty)
         Button("Point and prompt…", action: createPrompt)
+        Button("Transcribe a file…") { model.chooseFileToTranscribe() }
+        Button("Undo last dictation") { model.undoFromMenu() }
         if !model.tasks.isEmpty {
             Menu("Recent tasks") {
                 ForEach(model.tasks.reversed().prefix(5)) { task in

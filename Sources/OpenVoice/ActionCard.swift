@@ -34,6 +34,7 @@ struct ActionCard: View {
         case .openApp: ("app.fill", "Open app", "Open")
         case .music: ("music.note", "Music", "Do it")
         case .findFiles, .readCalendar, .readReminders, .readMail: ("doc.text.magnifyingglass", "Look up", "Allow")
+        case .undo: ("arrow.uturn.backward", "Undo", "Undo")
         case .answer, .edit: ("sparkle", "Continue?", "Continue")
         }
     }

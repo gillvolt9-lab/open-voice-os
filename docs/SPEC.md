@@ -17,7 +17,8 @@ and does not publish its default hotkeys, overlay states or dashboard layout. Ev
 | Double-tap for hands-free, one tap to finish | P | same |
 | Very short accidental tap is ignored | P | under 0.25 s with no second tap |
 | Escape cancels | P | same |
-| 20 minute session cap, warning at 19 | P | same |
+| Hands-free ends on a pause in speech | I | optional: after 2, 3, 5 or 8 quiet seconds |
+| Recording length cap, with a warning a minute before | P | one hour by default; 1 to 240 minutes in Settings |
 | Separate Agent Mode key, also double-tap hands-free | P | right `⌥` by default (I) |
 | Choose your own modifier keys | P | ⌘ (either), fn, right ⌘, right ⌥, right ⌃ |
 | Shortcuts such as ⌘C or ⌘-click never start a request | I | they cancel; the panel waits 0.3 s before showing |
@@ -48,6 +49,10 @@ and does not publish its default hotkeys, overlay states or dashboard layout. Ev
 | Schedules, recurring checks, background tasks, notifications | P | runs while Open Voice OS is open |
 | Task switcher | P | `⌥`Tab, off by default |
 | Insights share card | P | copied as an image |
+| Transcribe an audio file | I | menu bar; on device, any length |
+| "Scratch that" takes back the last dictation | I | agent key; sends ⌘Z to that app within two minutes |
+| Export history | I | Markdown or CSV, formulas defused |
+| Provider down: use the on-device model | I | on by default for hosted providers |
 | Third-party integrations via MCP | P | stdio and HTTPS servers, `mcp.json`, presets (untested) |
 | Integration builder | P | the model writes a small server; you read it before adding it |
 | Hooks on transcript and tools | P | scripts in the hooks folder |

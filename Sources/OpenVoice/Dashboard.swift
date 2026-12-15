@@ -175,6 +175,13 @@ private struct HistoryView: View {
             }
         }
         .searchable(text: $query)
+        .toolbar {
+            Menu("Export", systemImage: "square.and.arrow.up") {
+                Button("As Markdown…") { model.exportHistory(markdown: true) }
+                Button("As CSV…") { model.exportHistory(markdown: false) }
+            }
+            .disabled(model.history.isEmpty)
+        }
         .onDeleteCommand { model.delete(selection) }
         .overlay {
             if entries.isEmpty {

@@ -92,6 +92,10 @@ final class AppModel {
     @ObservationIgnored private let wordStore: JSONStore<[String]>
     @ObservationIgnored private let replacementStore: JSONStore<[Replacement]>
     @ObservationIgnored private var machine = HotkeyMachine()
+    @ObservationIgnored private var silence: SilenceDetector?
+    @ObservationIgnored private var handsFreeMode: VoiceMode?
+    /// What was last typed for the user, and where, so "scratch that" can take it back.
+    @ObservationIgnored var lastInsertion: (date: Date, pid: pid_t)?
     @ObservationIgnored private var session: Session?
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored let speaker = AVSpeechSynthesizer()
@@ -170,7 +174,10 @@ final class AppModel {
                 openTypingBox()
             } else {
                 if session == nil { startCapture(mode) }
-                if session != nil { reveal(.listening(mode, handsFree: true)) }
+                if session != nil {
+                    handsFreeMode = mode
+                    reveal(.listening(mode, handsFree: true))
+                }
             }
         case .finish:
             if preferences.silent {
@@ -180,6 +187,7 @@ final class AppModel {
                 finish()
             }
         case .cancel:
+            handsFreeMode = nil
             revealing?.cancel()
             discard()
             // A shortcut must not lose the message the user was reading.
@@ -195,6 +203,7 @@ final class AppModel {
     private func begin(_ mode: VoiceMode) {
         revealing?.cancel()
         discard()
+        machine.limit = Double(max(1, preferences.maxMinutes)) * 60
         partial = ""
         warning = ""
         levels = levels.map { _ in 0 }
@@ -223,6 +232,7 @@ final class AppModel {
             try recorder.start(deviceID: preferences.microphone, into: continuation) { [weak self] level in
                 guard let self else { return }
                 levels = Array(levels.dropFirst()) + [level]
+                endOnPause(level)
             }
         } catch {
             machine = HotkeyMachine()
@@ -230,6 +240,8 @@ final class AppModel {
             show("Microphone problem", error.localizedDescription)
             return
         }
+        silence = preferences.autoFinishSeconds > 0
+            ? SilenceDetector(quiet: TimeInterval(preferences.autoFinishSeconds)) : nil
         let language = preferences.language
         let dictionary = words
         let transcript = Task { [weak self] in
@@ -239,6 +251,17 @@ final class AppModel {
             mode: mode, recorder: recorder, audio: continuation, transcript: transcript,
             target: NSWorkspace.shared.frontmostApplication)
         reveal(.listening(mode, handsFree: false))
+    }
+
+    /// In hands-free mode, a long enough pause after speaking is the same as tapping the key to finish.
+    private func endOnPause(_ level: Float) {
+        guard let mode = handsFreeMode, var detector = silence else { return }
+        let paused = detector.feed(level: level, at: ProcessInfo.processInfo.systemUptime)
+        silence = detector
+        guard paused else { return }
+        handsFreeMode = nil
+        handle(.down(mode))
+        handle(.up(mode))
     }
 
     private func reveal(_ state: OverlayState) {
@@ -274,6 +297,8 @@ final class AppModel {
 
     private func discard() {
         ticker?.cancel()
+        handsFreeMode = nil
+        silence = nil
         guard let session else { return }
         session.recorder.stop()
         session.transcript.cancel()
@@ -283,6 +308,8 @@ final class AppModel {
 
     private func finish() {
         ticker?.cancel()
+        handsFreeMode = nil
+        silence = nil
         guard let session else { return }
         self.session = nil
         session.recorder.stop()
@@ -311,6 +338,7 @@ final class AppModel {
     }
 
     private func dictate(_ heard: String, seconds: Double, target: NSRunningApplication?) async {
+        _ = LanguageModel.takeNotice()
         var text = heard
         var problem = ""
         if preferences.style != .raw {
@@ -354,6 +382,7 @@ final class AppModel {
         }
         overlay = .hidden
         await FocusedApp.paste(text)
+        lastInsertion = target.map { (Date(), $0.processIdentifier) }
     }
 
     /// Short notices close by themselves; anything longer stays until dismissed.
@@ -411,6 +440,24 @@ final class AppModel {
         }
         preferences = Preferences()
         Task { await hub.reset() }
+    }
+
+    /// ⌘Z in the app the last dictation went to. Only works soon after, and only in that app.
+    func undoLast() async throws -> String {
+        guard let last = lastInsertion, Date().timeIntervalSince(last.date) < 120,
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == last.pid, AXIsProcessTrusted()
+        else { throw ChatError("There's nothing recent to undo in this app.") }
+        lastInsertion = nil
+        FocusedApp.undo()
+        return "Undone."
+    }
+
+    func undoFromMenu() {
+        Task {
+            // Let the menu close so the keystroke reaches the app underneath.
+            try? await Task.sleep(for: .milliseconds(300))
+            do { show("Done", try await undoLast()) } catch { show("Nothing to undo", error.localizedDescription) }
+        }
     }
 
     func delete(_ ids: Set<HistoryEntry.ID>) {

@@ -115,6 +115,8 @@ private func json(_ action: String, _ args: String = "{}") -> String {
         ("pause", AgentAction(kind: .music, args: ["command": "pause"])),
         ("Next song", AgentAction(kind: .music, args: ["command": "next"])),
         ("search for swift concurrency", AgentAction(kind: .webSearch, args: ["query": "swift concurrency"])),
+        ("Scratch that.", AgentAction(kind: .undo, args: [:])),
+        ("undo that", AgentAction(kind: .undo, args: [:])),
     ])
     func matchesSimpleCommands(phrase: String, action: AgentAction) {
         #expect(FastIntent.match(phrase) == action)
@@ -315,5 +317,45 @@ private func json(_ action: String, _ args: String = "{}") -> String {
             config: MCPServerConfig(url: "https://example.com/mcp", headers: ["A": "keychain:nope"]),
             secret: { _ in "" })
         await #expect(throws: MCPError.self) { try await missing.tools() }
+    }
+}
+
+@Suite struct SilenceTests {
+    @Test func endsOnlyAfterSpeechThenAPause() {
+        var detector = SilenceDetector(quiet: 2)
+        // (level, seconds, whether this is the moment to finish)
+        let steps: [(Float, TimeInterval, Bool)] = [
+            (0.01, 0, false), (0.01, 10, false), // never spoke: keep waiting
+            (0.5, 11, false), (0.01, 12, false),
+            (0.5, 13, false), // speaking again restarts the pause
+            (0.01, 14, false), (0.01, 15.1, false), (0.01, 16.1, true),
+        ]
+        for (level, time, expected) in steps {
+            let finished = detector.feed(level: level, at: time)
+            #expect(finished == expected, "level \(level) at \(time)s")
+        }
+    }
+}
+
+@Suite struct ExportTests {
+    private let entry = HistoryEntry(
+        date: Date(timeIntervalSince1970: 1_700_000_000), mode: .dictation, words: 3, seconds: 4,
+        app: "Notes", text: "=SUM(A1), \"quoted\"\nsecond line")
+
+    @Test func csvQuotesCellsAndDefusesFormulas() {
+        let csv = HistoryExport.csv([entry], timeZone: TimeZone(identifier: "UTC")!)
+        let lines = csv.components(separatedBy: "\n")
+        #expect(lines[0] == "date,mode,app,words,seconds,text")
+        #expect(csv.contains("\"'=SUM(A1), \"\"quoted\"\"\nsecond line\""))
+        #expect(csv.contains("2023-11-14 22:13"))
+    }
+
+    @Test func markdownListsEntriesNewestFirst() {
+        var older = entry
+        older.date = older.date.addingTimeInterval(-3600)
+        older.text = "older"
+        let markdown = HistoryExport.markdown([older, entry], timeZone: TimeZone(identifier: "UTC")!)
+        #expect(markdown.hasPrefix("# Open Voice OS history"))
+        #expect(markdown.range(of: "second line")!.lowerBound < markdown.range(of: "older")!.lowerBound)
     }
 }

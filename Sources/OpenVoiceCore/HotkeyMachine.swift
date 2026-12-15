@@ -13,8 +13,8 @@ public struct HotkeyMachine: Sendable {
 
     public static let tapThreshold: TimeInterval = 0.25
     public static let doubleTapWindow: TimeInterval = 0.4
-    public static let warningAfter: TimeInterval = 19 * 60
-    public static let limit: TimeInterval = 20 * 60
+    /// The longest a single recording may last; it warns a minute before.
+    public var limit: TimeInterval
 
     private enum State: Sendable {
         case idle
@@ -26,7 +26,9 @@ public struct HotkeyMachine: Sendable {
     private var state = State.idle
     private var warned = false
 
-    public init() {}
+    public init(limit: TimeInterval = 60 * 60) {
+        self.limit = limit
+    }
 
     public var isRecording: Bool {
         if case .idle = state { false } else { true }
@@ -91,8 +93,8 @@ public struct HotkeyMachine: Sendable {
         case .held(let m, let s), .tapped(let m, let s, _), .handsFree(let m, let s, _):
             (mode, since) = (m, s)
         }
-        if time - since >= Self.limit { return end(.finish(mode)) }
-        if time - since >= Self.warningAfter, !warned {
+        if time - since >= limit { return end(.finish(mode)) }
+        if time - since >= limit - 60, !warned {
             warned = true
             return .warn
         }

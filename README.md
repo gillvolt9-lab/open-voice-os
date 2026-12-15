@@ -33,6 +33,13 @@ for Accessibility again after a rebuild: remove the old Open Voice OS entry and 
 Keys are configurable, including mouse buttons. Pressing another key, `⌘`-clicking or switching apps while holding
 cancels, so shortcuts are not taken for speech.
 
+## What it does beyond dictation
+- Transcribe any audio file on your Mac, of any length (menu bar › Transcribe a file).
+- Say "scratch that" to take back the last dictation, or use the menu.
+- Hands-free can end by itself after a pause; recordings can run as long as you choose (default 60 minutes).
+- Export your history as Markdown or CSV.
+- If a hosted model doesn't answer, the on-device model takes over, so dictation keeps working.
+
 ## What the agent can do
 - Answer from the web with sources (Wikipedia, or your SearXNG server, Brave or Tavily key), and give the weather.
 - Read your calendar, reminders and unread mail; add reminders, events and notes; draft email; send iMessages.
@@ -56,6 +63,22 @@ Add MCP servers (local or HTTPS) on the Integrations page, in the usual `mcpServ
 The presets for hosted services have not been tested against the live services.
 
 Hooks let your own scripts see or stop what happens: [examples/hooks](examples/hooks).
+
+## How it compares
+Commercial voice assistants charge for what this does for free, based on what one of them, VoiceOS, says on its
+public pricing and changelog pages (December 2026):
+
+| | Open Voice OS | VoiceOS |
+|---|---|---|
+| Price | free, MIT licensed | free plan with limits, paid plan from $11.99 a month |
+| Agent requests | unlimited | 50 a week on the free plan |
+| Longest recording | you choose, up to 4 hours | 20 minutes |
+| Where speech goes | stays on your Mac | hosted transcription for some languages and lengths |
+| Language model | your choice, including fully local | theirs |
+| Source code | open | closed |
+
+It is not better at everything. Hosted models can be more accurate, the commercial apps are more polished and
+run on Windows too, and their first-party integrations are tested by their makers. Choose on what matters to you.
 
 ## Status
 Early. What has been checked:

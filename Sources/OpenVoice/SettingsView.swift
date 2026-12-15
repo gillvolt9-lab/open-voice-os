@@ -40,6 +40,12 @@ struct SettingsView: View {
                     Text("System default").tag("")
                     ForEach(microphones, id: \.uniqueID) { Text($0.localizedName).tag($0.uniqueID) }
                 }
+                Stepper("Longest recording: \(model.preferences.maxMinutes) minutes",
+                        value: $model.preferences.maxMinutes, in: 1...240, step: 5)
+                Picker("Finish hands-free after a pause", selection: $model.preferences.autoFinishSeconds) {
+                    Text("Never").tag(0)
+                    ForEach([2, 3, 5, 8], id: \.self) { Text("\($0) seconds").tag($0) }
+                }
             }
             ProviderSection(model: model).id(model.preferences.provider)
             Section("Agent") {
@@ -213,6 +219,9 @@ private struct ProviderSection: View {
                     }
                 }
                 if let page = provider.keyPage { Link("Get a key from \(provider.title)", destination: page) }
+            }
+            if !LanguageModel.isLocal(model.preferences) {
+                Toggle("If it doesn't answer, use the on-device model", isOn: $model.preferences.fallbackToLocal)
             }
             if provider != .apple {
                 TextField("Model", text: $model.preferences.model, prompt: Text("model id"))

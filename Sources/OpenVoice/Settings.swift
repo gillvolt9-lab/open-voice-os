@@ -30,6 +30,10 @@ nonisolated struct Preferences: Codable, Sendable {
     var codingFolder = ""
     var taskSwitcher = false
     var notify = true
+    var maxMinutes = 60
+    /// Seconds of quiet that end a hands-free recording; 0 means never.
+    var autoFinishSeconds = 0
+    var fallbackToLocal = true
 
     var model: String {
         get { models[provider.rawValue] ?? provider.defaultModel }

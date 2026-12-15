@@ -9,21 +9,21 @@ nonisolated struct AudioChunk: @unchecked Sendable {
 }
 
 nonisolated enum Transcription {
-    /// Transcribes on the device until the stream ends.
-    static func run(
-        _ audio: AsyncStream<AudioChunk>, language: String, words: [String],
-        onPartial: @escaping @MainActor @Sendable (String) -> Void
-    ) async throws -> String {
+    /// The on-device recogniser for a language, and how to read its results.
+    private struct Engine {
+        let module: any SpeechModule
+        let read: @Sendable (@Sendable (String, Bool) async -> Void) async throws -> Void
+    }
+
+    private static func engine(for language: String) async throws -> Engine {
         let wanted = Locale(identifier: language)
         if SpeechTranscriber.isAvailable,
            let locale = await SpeechTranscriber.supportedLocale(equivalentTo: wanted) {
             let module = SpeechTranscriber(
                 locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [])
-            return try await analyze(audio, module: module, words: words) {
-                for try await result in module.results {
-                    await $0(String(result.text.characters), result.isFinal)
-                }
-            } onPartial: { onPartial($0) }
+            return Engine(module: module) { deliver in
+                for try await result in module.results { await deliver(String(result.text.characters), result.isFinal) }
+            }
         }
         guard let locale = await DictationTranscriber.supportedLocale(equivalentTo: wanted) else {
             throw ChatError("macOS can't transcribe \(language) on this Mac.")
@@ -31,11 +31,51 @@ nonisolated enum Transcription {
         let module = DictationTranscriber(
             locale: locale, contentHints: [], transcriptionOptions: [.punctuation],
             reportingOptions: [.volatileResults], attributeOptions: [])
-        return try await analyze(audio, module: module, words: words) {
-            for try await result in module.results {
-                await $0(String(result.text.characters), result.isFinal)
-            }
-        } onPartial: { onPartial($0) }
+        return Engine(module: module) { deliver in
+            for try await result in module.results { await deliver(String(result.text.characters), result.isFinal) }
+        }
+    }
+
+    /// Transcribes on the device until the stream ends.
+    static func run(
+        _ audio: AsyncStream<AudioChunk>, language: String, words: [String],
+        onPartial: @escaping @MainActor @Sendable (String) -> Void
+    ) async throws -> String {
+        let engine = try await engine(for: language)
+        return try await analyze(audio, module: engine.module, words: words, read: engine.read, onPartial: onPartial)
+    }
+
+    /// Transcribes an audio file of any length on the device. The analyser reads the file itself, a piece at a
+    /// time, so a long recording never has to fit in memory.
+    static func file(
+        _ url: URL, language: String, words: [String],
+        onPartial: @escaping @MainActor @Sendable (String) -> Void = { _ in }
+    ) async throws -> String {
+        let engine = try await engine(for: language)
+        let audio: AVAudioFile
+        do { audio = try AVAudioFile(forReading: url) } catch {
+            throw ChatError("That file isn't audio macOS can read (try wav, mp3, m4a, aiff or caf).")
+        }
+        if let install = try await AssetInventory.assetInstallationRequest(supporting: [engine.module]) {
+            try await install.downloadAndInstall()
+        }
+        let analyzer = SpeechAnalyzer(modules: [engine.module])
+        if !words.isEmpty {
+            let context = AnalysisContext()
+            context.contextualStrings[.general] = words
+            try await analyzer.setContext(context)
+        }
+        let transcript = Transcript(onPartial: onPartial)
+        let reader = Task { try await engine.read { text, isFinal in await transcript.add(text, isFinal: isFinal) } }
+        do {
+            try await analyzer.start(inputAudioFile: audio, finishAfterFile: true)
+            try await reader.value
+        } catch {
+            reader.cancel()
+            await analyzer.cancelAndFinishNow()
+            throw error
+        }
+        return await transcript.text
     }
 
     private actor Transcript {

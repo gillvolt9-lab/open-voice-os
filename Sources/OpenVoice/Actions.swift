@@ -99,7 +99,7 @@ struct Actions {
         case .mcp:
             return try await hub.call(
                 server: required("server"), tool: required("tool"), argumentsJSON: args["arguments"] ?? "{}")
-        case .remember, .schedule:
+        case .remember, .schedule, .undo:
             throw ChatError("That is handled by the app.")
         }
     }
@@ -131,11 +131,10 @@ struct Actions {
     private func music(_ command: String, app: String) async throws -> String {
         let spotify = app.lowercased().contains("spotify")
         let player = spotify ? "Spotify" : "Music"
-        var commands = [
+        let commands = [
             "play": "play", "pause": "pause", "next": "next track", "previous": "previous track",
             "now": "get name of current track & \" by \" & artist of current track",
         ]
-        if !spotify { commands["lyrics"] = "get lyrics of current track" }
         guard let script = commands[command] else { throw ChatError("\(player) can't do \(command).") }
         let output = try await Shell.run("/usr/bin/osascript", ["-e", "tell application \"\(player)\" to \(script)"])
             .trimmingCharacters(in: .whitespacesAndNewlines)

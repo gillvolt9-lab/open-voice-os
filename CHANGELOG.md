@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+- Recordings can run up to 240 minutes (default 60, was fixed at 20).
+- Hands-free can end by itself after a pause.
+- Transcribe an audio file of any length, on the device.
+- Say "scratch that" (agent key) or use the menu to undo the last dictation.
+- Export history as Markdown or CSV.
+- If a hosted model doesn't answer, the on-device model takes over.
+- Fixed the build hanging on small machines (programs now run on their own thread).
+- Removed the Music "lyrics" command.
+
 ## 0.2.1
 - Renamed to Open Voice OS (was Saybar).
 

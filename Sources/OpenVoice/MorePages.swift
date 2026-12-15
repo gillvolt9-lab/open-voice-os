@@ -105,6 +105,8 @@ struct HelpView: View {
             ("Double-tap \(dictate)", "Hands-free; tap once to finish"),
             ("Hold \(agent)", "Ask, edit the selection, or act"),
             ("Esc", "Cancel"),
+            ("Hold \(agent), say \"scratch that\"", "Undo the last dictation"),
+            ("Menu bar › Transcribe a file…", "Turn a recording into text on this Mac"),
             ("\"Remind me…\", \"Add to my calendar…\"", "Reminders and events, reviewed first"),
             ("\"What's the weather in…\", \"Who is…\"", "Web answers with sources"),
             ("\"What's on my calendar\", \"Any unread mail\"", "Reads Calendar and Mail"),
@@ -121,9 +123,9 @@ struct HelpView: View {
                     LabeledContent(row.0, value: row.1)
                 }
             }
-            Section("New in 0.2") {
-                Text("Web answers, multi-step requests, schedules, background tasks, memory, writing styles, "
-                     + "remote integrations, Shortcuts, hooks, draw-on-screen prompts and private mode.")
+            Section("New in 0.3") {
+                Text("Longer recordings, hands-free that ends on a pause, transcribing audio files, undo by voice, "
+                     + "exporting history, and a fallback when a hosted model is down.")
             }
         }
     }

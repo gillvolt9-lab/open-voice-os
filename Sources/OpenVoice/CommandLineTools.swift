@@ -4,7 +4,8 @@ import OpenVoiceCore
 import SwiftUI
 
 /// Checks that need no microphone or permissions:
-///   --transcribe <audio file> [language]
+///   --transcribe <audio file> [language]  the file path used by Transcribe a file
+///   --transcribe-live <audio file> [language]  the path live dictation uses, fed from a file
 ///   --agent "<request>" [provider]      plans an action and prints it without running it
 ///   --ask "<question>" [provider]       answers, using only web and weather lookups
 ///   --snapshot <folder>                 draws the screens to PNG files with sample data
@@ -28,6 +29,9 @@ enum CommandLineTools {
         let value = arguments.count > 1 ? arguments[1] : ""
         switch arguments[0] {
         case "--transcribe":
+            let language = arguments.count > 2 ? arguments[2] : "en-US"
+            print(try await Transcription.file(URL(fileURLWithPath: value), language: language, words: []))
+        case "--transcribe-live":
             print(try await transcribe(value, language: arguments.count > 2 ? arguments[2] : "en-US"))
         case "--agent":
             var preferences = Preferences()

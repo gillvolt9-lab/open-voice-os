@@ -30,6 +30,7 @@ extension AppModel {
     func ask(
         _ heard: String, seconds: Double, target: NSRunningApplication?, selection: String
     ) async {
+        _ = LanguageModel.takeNotice()
         record(.agent, text: heard, seconds: seconds, app: target?.localizedName)
         var run = AgentRun(task: startTask(heard), request: heard, context: [], target: target)
         if heard.lowercased().hasPrefix("create prompt") {
@@ -129,6 +130,8 @@ extension AppModel {
             result = "I'll remember that."
         case .schedule:
             result = try addSchedule(action.args)
+        case .undo:
+            result = try await undoLast()
         default:
             result = try await Actions(preferences: preferences, hub: hub).run(action)
         }
@@ -177,7 +180,9 @@ extension AppModel {
     }
 
     /// Shows a result without interrupting something the user has since started.
-    func present(_ title: String, _ body: String, speak: String = "") {
+    func present(_ title: String, _ text: String, speak: String = "") {
+        let note = LanguageModel.takeNotice()
+        let body = note.isEmpty ? text : "\(text)\n\n(\(note))"
         switch overlay {
         case .listening, .typing, .confirm:
             notify(title, body)

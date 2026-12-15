@@ -50,7 +50,7 @@ public enum Instructions {
             "create_note {title, body}",
             "draft_email {to, subject, body} - for anything said to be an email",
             "send_message {to, body} - a text message only, never email",
-            "music {command, app} - play, pause, next, previous, now or lyrics; app is Music or Spotify",
+            "music {command, app} - play, pause, next, previous or now; app is Music or Spotify",
             "remember {fact} - only when asked to remember something",
             "schedule {prompt, time, repeat} - do a request later; repeat is never, hourly, daily, weekdays or weekly",
         ]

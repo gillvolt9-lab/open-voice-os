@@ -10,6 +10,9 @@ public enum FastIntent {
             "next": "next", "next song": "next", "next track": "next", "skip": "next",
             "previous song": "previous", "previous track": "previous", "what's playing": "now",
         ]
+        if ["scratch that", "undo that", "undo", "undo dictation"].contains(lower) {
+            return AgentAction(kind: .undo, args: [:])
+        }
         if let command = music[lower] { return AgentAction(kind: .music, args: ["command": command]) }
 
         for prefix in ["search for ", "google "] where lower.hasPrefix(prefix) {
