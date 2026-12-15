@@ -115,12 +115,7 @@ enum CommandLineTools {
         let model = AppModel(folder: data)
         model.preferences.onboarded = true
         model.preferences.provider = .openRouter
-        model.history = (0..<12).map { index in
-            HistoryEntry(
-                date: Date().addingTimeInterval(Double(-index) * 40_000),
-                mode: index % 3 == 0 ? .agent : .dictation, words: 30 + index * 7, seconds: 20 + Double(index),
-                app: index % 2 == 0 ? "Notes" : "Mail", text: "Sample sentence number \(index + 1) for the preview.")
-        }
+        model.history = (0..<12).map(sampleEntry)
         model.words = ["Saybar", "Kubernetes"]
         model.replacements = [Replacement(from: "my email", to: "name@example.com")]
         model.memories = ["My manager is Sam"]
@@ -157,6 +152,19 @@ enum CommandLineTools {
             try await render(OverlayView(model: model), size: nil, to: folder.appendingPathComponent("\(name).png"))
         }
         print("Wrote screens to \(folder.path)")
+    }
+
+    /// Made-up history for the screen drawings. Typed step by step so older compilers keep up.
+    private static func sampleEntry(_ index: Int) -> HistoryEntry {
+        let age: TimeInterval = Double(index) * 40_000
+        let date = Date().addingTimeInterval(-age)
+        let mode: VoiceMode = index % 3 == 0 ? .agent : .dictation
+        let words: Int = 30 + index * 7
+        let seconds: Double = 20 + Double(index)
+        let app: String = index % 2 == 0 ? "Notes" : "Mail"
+        let number: Int = index + 1
+        let text = "Sample sentence number \(number) for the preview."
+        return HistoryEntry(date: date, mode: mode, words: words, seconds: seconds, app: app, text: text)
     }
 
     private static func render(_ view: some View, size: NSSize?, to url: URL) async throws {
