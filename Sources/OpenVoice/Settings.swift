@@ -1,5 +1,5 @@
 import Foundation
-import SaybarCore
+import OpenVoiceCore
 import Security
 
 nonisolated struct Preferences: Codable, Sendable {
@@ -39,7 +39,7 @@ nonisolated struct Preferences: Codable, Sendable {
 
 /// API keys live in the Keychain, one per provider (and per host for custom endpoints).
 nonisolated enum KeyStore {
-    private static let service = "app.saybar.apikey"
+    private static let service = "io.github.gillvolt9-lab.open-voice-os.apikey"
 
     static func account(for preferences: Preferences) -> String {
         guard preferences.provider == .custom else { return preferences.provider.rawValue }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+- Renamed to Open Voice OS (was Saybar).
+
 ## 0.2.0
 - Agent can look things up and then answer: web answers with sources, weather, calendar, reminders, mail.
 - Notes, Maps, Music and Spotify, your Shortcuts, Claude Code and Codex (off by default).

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SaybarCore
+@testable import OpenVoiceCore
 
 @Suite struct HotkeyTests {
     @Test func holdAndReleaseFinishes() {
@@ -89,8 +89,8 @@ import Testing
     }
 
     @Test func replacementsMatchWholeWordsAndTreatTextLiterally() {
-        let rules = [Replacement(from: "say bar", to: "Saybar"), Replacement(from: "c", to: "$0\\")]
-        #expect(TextPolish.apply(rules, to: "Say Bar is nice, c.") == "Saybar is nice, $0\\.")
+        let rules = [Replacement(from: "say bar", to: "Open Voice OS"), Replacement(from: "c", to: "$0\\")]
+        #expect(TextPolish.apply(rules, to: "Say Bar is nice, c.") == "Open Voice OS is nice, $0\\.")
         #expect(TextPolish.apply(rules, to: "abc") == "abc")
     }
 

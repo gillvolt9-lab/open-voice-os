@@ -1,5 +1,5 @@
 import Charts
-import SaybarCore
+import OpenVoiceCore
 import SwiftUI
 
 enum Page: String, CaseIterable, Identifiable {
@@ -34,7 +34,7 @@ struct DashboardView: View {
             .safeAreaInset(edge: .top) {
                 HStack(spacing: 8) {
                     LogoMark()
-                    Text("Saybar").font(.headline)
+                    Text("Open Voice OS").font(.headline)
                     Spacer()
                 }
                 .padding(.horizontal, 12)

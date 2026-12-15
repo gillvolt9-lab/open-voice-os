@@ -12,8 +12,8 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Set up Saybar").font(.title2.bold())
-            step("1. Microphone", "So Saybar can hear you.", done: microphone) {
+            Text("Set up Open Voice OS").font(.title2.bold())
+            step("1. Microphone", "So Open Voice OS can hear you.", done: microphone) {
                 Button("Allow") {
                     Task {
                         if await !AVCaptureDevice.requestAccess(for: .audio) {

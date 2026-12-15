@@ -1,6 +1,8 @@
-# Saybar specification
+# Open Voice OS specification
 
-Saybar is an independent, open-source macOS voice dictation and voice agent app. It was designed from the
+Not affiliated with the OpenVoiceOS project or with VoiceOS (voiceos.com), despite the similar names.
+
+Open Voice OS is an independent, open-source macOS voice dictation and voice agent app. It was designed from the
 publicly described behaviour of commercial voice assistants (mainly VoiceOS, voiceos.com, read 2026-12-14).
 It shares no code, artwork, text or branding with them and is not affiliated with them.
 
@@ -9,7 +11,7 @@ and does not publish its default hotkeys, overlay states or dashboard layout. Ev
 **P** = publicly documented behaviour, **I** = inferred (my design choice).
 
 ## Voice input
-| Behaviour | Source | Saybar |
+| Behaviour | Source | Open Voice OS |
 |---|---|---|
 | Hold the dictation key, speak, release to insert | P | either `⌘` by default (user choice); `fn` selectable |
 | Double-tap for hands-free, one tap to finish | P | same |
@@ -25,7 +27,7 @@ and does not publish its default hotkeys, overlay states or dashboard layout. Ev
 | Draw on screen to build a prompt with numbered marks | P | "create prompt" or the menu; one marked screenshot |
 
 ## Dictation
-| Behaviour | Source | Saybar |
+| Behaviour | Source | Open Voice OS |
 |---|---|---|
 | Text goes into the focused app | P | paste, clipboard restored |
 | Polish styles Raw, Light, Polished | P | Raw = as heard; Light = rules; Polished = language model |
@@ -36,14 +38,14 @@ and does not publish its default hotkeys, overlay states or dashboard layout. Ev
 | Writing styles, memories, names found in pasted text | P | on the Memory and Dictionary pages |
 
 ## Edit and Agent
-| Behaviour | Source | Saybar |
+| Behaviour | Source | Open Voice OS |
 |---|---|---|
 | Select text, say how to change it | P | hold the agent key with text selected (I) |
 | Questions answered in a card | P | yes |
 | Actions are reviewed before they happen | P | confirmation card for anything that writes or sends |
 | Reminders, calendar, mail, messages, notes, maps, apps, files, music, web | P | built-in macOS actions |
 | Multi-step requests: look up, then answer or act | P | up to five steps; writes always reviewed |
-| Schedules, recurring checks, background tasks, notifications | P | runs while Saybar is open |
+| Schedules, recurring checks, background tasks, notifications | P | runs while Open Voice OS is open |
 | Task switcher | P | `⌥`Tab, off by default |
 | Insights share card | P | copied as an image |
 | Third-party integrations via MCP | P | stdio and HTTPS servers, `mcp.json`, presets (untested) |
@@ -56,7 +58,7 @@ and does not publish its default hotkeys, overlay states or dashboard layout. Ev
 | Custom widgets drawn by integrations, sharing by link | P | not built (settings can be copied) |
 
 ## App surfaces
-| Surface | Source | Saybar |
+| Surface | Source | Open Voice OS |
 |---|---|---|
 | Top-of-screen overlay: listening, processing, result, confirm | P (states I) | capsule under the menu bar |
 | Menu bar item | I | status, open window, copy last, quit |
@@ -66,7 +68,7 @@ and does not publish its default hotkeys, overlay states or dashboard layout. Ev
 
 ## Privacy
 Speech recognition runs on the Mac. No account, no telemetry, no server of ours. History stays in
-`~/Library/Application Support/Saybar/` and can be turned off.
+`~/Library/Application Support/Open Voice OS/` and can be turned off.
 
 ## Language model providers
 Used by Polished dictation, Edit and Agent. Speech recognition never uses them.

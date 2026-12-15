@@ -1,5 +1,5 @@
 import AVFoundation
-import SaybarCore
+import OpenVoiceCore
 import ServiceManagement
 import Speech
 import SwiftUI

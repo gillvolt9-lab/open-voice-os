@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SaybarCore
+@testable import OpenVoiceCore
 
 @Suite struct ProviderTests {
     @Test(arguments: [

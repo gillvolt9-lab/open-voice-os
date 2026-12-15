@@ -1,6 +1,6 @@
 import AppKit
 import EventKit
-import SaybarCore
+import OpenVoiceCore
 
 /// Carries out an action that has already been allowed. Returns a short text to show or hand to the model.
 struct Actions {
@@ -88,7 +88,7 @@ struct Actions {
             let name = try required("name")
             guard await Shortcuts.names().contains(name) else { throw ChatError("There is no Shortcut called \(name).") }
             let input = args["input"] ?? ""
-            let file = FileManager.default.temporaryDirectory.appendingPathComponent("saybar-\(UUID()).txt")
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent("openvoice-\(UUID()).txt")
             defer { try? FileManager.default.removeItem(at: file) }
             if !input.isEmpty { try Data(input.utf8).write(to: file) }
             let output = try await Shell.run(
@@ -159,7 +159,7 @@ struct Actions {
             arguments = ["codex", "exec", "--sandbox", "read-only", "--ignore-user-config", "--ephemeral",
                          "--skip-git-repo-check", " \(task)"]
         default:
-            throw ChatError("Saybar can ask claude or codex.")
+            throw ChatError("Open Voice OS can ask claude or codex.")
         }
         let path = (ProcessInfo.processInfo.environment["PATH"] ?? "/usr/bin:/bin")
             + ":\(NSHomeDirectory())/.local/bin:/opt/homebrew/bin:/usr/local/bin"
@@ -193,7 +193,7 @@ struct Actions {
     private func createReminder(title: String, due: String?) async throws -> String {
         let store = EKEventStore()
         guard try await store.requestFullAccessToReminders() else {
-            throw ChatError("Allow Saybar to use Reminders in System Settings.")
+            throw ChatError("Allow Open Voice OS to use Reminders in System Settings.")
         }
         let reminder = EKReminder(eventStore: store)
         reminder.title = title
@@ -212,7 +212,7 @@ struct Actions {
         guard let from = AgentAction.date(start) else { throw ChatError("I couldn't read the date \(start).") }
         let store = EKEventStore()
         guard try await store.requestWriteOnlyAccessToEvents() else {
-            throw ChatError("Allow Saybar to add calendar events in System Settings.")
+            throw ChatError("Allow Open Voice OS to add calendar events in System Settings.")
         }
         let event = EKEvent(eventStore: store)
         event.title = title

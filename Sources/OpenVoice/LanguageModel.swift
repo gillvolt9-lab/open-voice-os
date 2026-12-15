@@ -1,6 +1,6 @@
 import Foundation
 import FoundationModels
-import SaybarCore
+import OpenVoiceCore
 
 enum LanguageModel {
     static func client(_ preferences: Preferences) throws -> ChatClient {

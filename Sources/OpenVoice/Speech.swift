@@ -1,6 +1,6 @@
 import AVFoundation
 import CoreAudio
-import SaybarCore
+import OpenVoiceCore
 import Speech
 
 /// AVAudioPCMBuffer isn't Sendable; each one is handed over once and never touched again by the producer.

@@ -1,6 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
-import SaybarCore
+import OpenVoiceCore
 import ScreenCaptureKit
 import Vision
 
@@ -85,7 +85,7 @@ enum Screen {
     static func text() async throws -> String {
         guard CGPreflightScreenCaptureAccess() else {
             CGRequestScreenCaptureAccess()
-            throw ChatError("Allow Screen Recording for Saybar in System Settings, then reopen it.")
+            throw ChatError("Allow Screen Recording for Open Voice OS in System Settings, then reopen it.")
         }
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         guard let display = content.displays.first(where: { $0.displayID == CGMainDisplayID() }) else { return "" }

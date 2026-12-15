@@ -1,4 +1,4 @@
-# Saybar
+# Open Voice OS
 
 Free, open-source voice dictation and voice assistant for macOS. Hold a key and speak: your words are typed into
 whatever app you're in. Ask a question, rewrite selected text, set a reminder, or connect your own tools.
@@ -15,11 +15,11 @@ macOS 26 or later on Apple silicon, and Xcode to build.
 ## Build and run
 
 ```bash
-git clone https://github.com/gillvolt9-lab/saybar.git && cd saybar && ./scripts/build-app.sh && open build/Saybar.app
+git clone https://github.com/gillvolt9-lab/open-voice-os.git && cd open-voice-os && ./scripts/build-app.sh && open "build/Open Voice OS.app"
 ```
 
 On first run, allow the microphone and Accessibility. The app is signed only for your own Mac, so macOS may ask
-for Accessibility again after a rebuild: remove the old Saybar entry and add the new one.
+for Accessibility again after a rebuild: remove the old Open Voice OS entry and add the new one.
 
 ## Using it
 | Do this | What happens |
@@ -76,8 +76,9 @@ Not available: Windows, iOS, team features.
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/SPEC.md](docs/SPEC.md).
 
 ## About
-Saybar is an independent project inspired by commercial voice assistants. It shares no code, artwork or branding
-with any of them and is not affiliated with them.
+Open Voice OS is an independent project inspired by commercial voice assistants. It shares no code, artwork or branding
+with any of them and is not affiliated with them. In particular, it is not affiliated with the
+[OpenVoiceOS](https://github.com/OpenVoiceOS) project or with VoiceOS (voiceos.com), despite the similar names.
 
 ## License
 MIT. Weather data by [Open-Meteo](https://open-meteo.com) (free for non-commercial use, CC BY 4.0).

@@ -7,7 +7,7 @@ enum Entry {
         if CommandLine.arguments.dropFirst().first?.hasPrefix("--") == true {
             CommandLineTools.run(Array(CommandLine.arguments.dropFirst()))
         } else {
-            SaybarApp.main()
+            OpenVoiceApp.main()
         }
     }
 }
@@ -29,7 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.startScheduler()
         if model.preferences.floatingBar { panel.update(.hidden, floating: true) }
         if model.preferences.startHidden, model.preferences.onboarded {
-            DispatchQueue.main.async { NSApp.windows.filter { $0.title == "Saybar" }.forEach { $0.close() } }
+            DispatchQueue.main.async { NSApp.windows.filter { $0.title == "Open Voice OS" }.forEach { $0.close() } }
         }
         Self.apply(appearance: model.preferences.appearance)
     }
@@ -55,14 +55,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-struct SaybarApp: App {
+struct OpenVoiceApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
-        Window("Saybar", id: "main") {
+        Window("Open Voice OS", id: "main") {
             DashboardView(model: delegate.model)
         }
-        MenuBarExtra("Saybar", systemImage: "waveform") {
+        MenuBarExtra("Open Voice OS", systemImage: "waveform") {
             MenuContent(model: delegate.model, createPrompt: delegate.createPrompt)
         }
     }
@@ -78,7 +78,7 @@ private struct MenuContent: View {
              ? "Hold \(model.preferences.dictationKey.title) to \(model.preferences.silent ? "type" : "dictate")"
              : "Needs Accessibility access")
         Toggle("Silent mode", isOn: $model.preferences.silent)
-        Button("Open Saybar") {
+        Button("Open Open Voice OS") {
             openWindow(id: "main")
             NSApp.activate()
         }
@@ -93,6 +93,6 @@ private struct MenuContent: View {
             }
         }
         Divider()
-        Button("Quit Saybar") { NSApp.terminate(nil) }.keyboardShortcut("q")
+        Button("Quit Open Voice OS") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 }

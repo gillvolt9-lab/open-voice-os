@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "Saybar",
+    name: "OpenVoiceOS",
     platforms: [.macOS(.v26)],
     targets: [
-        .target(name: "SaybarCore"),
+        .target(name: "OpenVoiceCore"),
         .executableTarget(
-            name: "Saybar", dependencies: ["SaybarCore"],
+            name: "OpenVoice", dependencies: ["OpenVoiceCore"],
             swiftSettings: [.defaultIsolation(MainActor.self)]),
-        .testTarget(name: "SaybarCoreTests", dependencies: ["SaybarCore"]),
+        .testTarget(name: "OpenVoiceCoreTests", dependencies: ["OpenVoiceCore"]),
     ]
 )

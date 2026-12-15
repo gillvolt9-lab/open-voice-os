@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SaybarCore
+@testable import OpenVoiceCore
 
 /// Replies handed to the agent loop in order, standing in for a language model.
 private actor Script {

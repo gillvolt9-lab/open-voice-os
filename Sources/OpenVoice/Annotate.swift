@@ -1,5 +1,5 @@
 import AppKit
-import SaybarCore
+import OpenVoiceCore
 import ScreenCaptureKit
 import SwiftUI
 
@@ -47,7 +47,7 @@ final class Annotator {
     private static func copy(strokes: [[CGPoint]], note: String, size: CGSize) async throws {
         guard CGPreflightScreenCaptureAccess() else {
             CGRequestScreenCaptureAccess()
-            throw ChatError("Allow Screen Recording for Saybar in System Settings, then reopen it.")
+            throw ChatError("Allow Screen Recording for Open Voice OS in System Settings, then reopen it.")
         }
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         guard let display = content.displays.first(where: { $0.displayID == CGMainDisplayID() }) else {

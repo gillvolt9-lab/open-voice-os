@@ -1,6 +1,6 @@
 import AppKit
 import AVFoundation
-import SaybarCore
+import OpenVoiceCore
 import SwiftUI
 
 /// Checks that need no microphone or permissions:
@@ -53,7 +53,7 @@ enum CommandLineTools {
                         instructions: lookedUp && !Instructions.asksToAct(value)
                             ? Instructions.answering : Instructions.agent(now: Date()), prompt: prompt,
                         preferences: settings)
-                    if ProcessInfo.processInfo.environment["SAYBAR_DEBUG"] != nil { print("[model] \(reply)") }
+                    if ProcessInfo.processInfo.environment["OPENVOICE_DEBUG"] != nil { print("[model] \(reply)") }
                     return reply
                 },
                 read: { action in
@@ -65,7 +65,7 @@ enum CommandLineTools {
                 })
             print(result.outcome)
         case "--check-overlay":
-            let data = FileManager.default.temporaryDirectory.appendingPathComponent("saybar-check-\(UUID())")
+            let data = FileManager.default.temporaryDirectory.appendingPathComponent("openvoice-check-\(UUID())")
             defer { try? FileManager.default.removeItem(at: data) }
             let model = AppModel(folder: data)
             let panel = OverlayPanel(model: model)
@@ -110,13 +110,13 @@ enum CommandLineTools {
 
     private static func snapshot(into folder: URL) async throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("saybar-snapshot-\(UUID())")
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("openvoice-snapshot-\(UUID())")
         defer { try? FileManager.default.removeItem(at: data) }
         let model = AppModel(folder: data)
         model.preferences.onboarded = true
         model.preferences.provider = .openRouter
         model.history = (0..<12).map(sampleEntry)
-        model.words = ["Saybar", "Kubernetes"]
+        model.words = ["Open Voice OS", "Kubernetes"]
         model.replacements = [Replacement(from: "my email", to: "name@example.com")]
         model.memories = ["My manager is Sam"]
         model.styles = [WritingStyle(app: "Mail", instruction: "Formal, with a greeting.")]

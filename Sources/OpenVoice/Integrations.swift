@@ -1,5 +1,5 @@
 import Foundation
-import SaybarCore
+import OpenVoiceCore
 
 /// The MCP servers listed in mcp.json.
 final class IntegrationHub {

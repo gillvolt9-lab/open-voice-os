@@ -175,7 +175,7 @@ public actor MCPClient {
     private func handshake() async throws {
         _ = try await request("initialize", [
             "protocolVersion": "2025-06-18", "capabilities": [String: Any](),
-            "clientInfo": ["name": "Saybar", "version": "0.2"],
+            "clientInfo": ["name": "Open Voice OS", "version": "0.2"],
         ])
         let initialized = try JSONSerialization.data(
             withJSONObject: ["jsonrpc": "2.0", "method": "notifications/initialized"])

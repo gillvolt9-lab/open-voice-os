@@ -1,7 +1,7 @@
 import AppKit
 import AVFoundation
 import Observation
-import SaybarCore
+import OpenVoiceCore
 
 /// What the overlay is showing.
 enum OverlayState {
@@ -111,7 +111,7 @@ final class AppModel {
     }
 
     static var defaultFolder: URL {
-        URL.applicationSupportDirectory.appendingPathComponent("Saybar", isDirectory: true)
+        URL.applicationSupportDirectory.appendingPathComponent("Open Voice OS", isDirectory: true)
     }
 
     init(folder: URL = AppModel.defaultFolder) {

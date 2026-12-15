@@ -1,5 +1,5 @@
 import AppKit
-import SaybarCore
+import OpenVoiceCore
 
 nonisolated enum TriggerKey: String, Codable, CaseIterable {
     case command, fn, rightCommand, rightOption, rightControl, middleMouse, mouse4, mouse5

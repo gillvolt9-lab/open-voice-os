@@ -1,5 +1,5 @@
 import AppKit
-import SaybarCore
+import OpenVoiceCore
 import SwiftUI
 
 struct IntegrationsView: View {

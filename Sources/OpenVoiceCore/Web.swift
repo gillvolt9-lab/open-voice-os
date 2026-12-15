@@ -62,7 +62,7 @@ public struct WebSearch: Sendable {
         }
         if !items.isEmpty { url.append(queryItems: items) }
         var request = URLRequest(url: url, timeoutInterval: 20)
-        request.setValue("Saybar/0.2 (https://github.com/gillvolt9-lab/saybar)", forHTTPHeaderField: "User-Agent")
+        request.setValue("open-voice-os/0.2 (https://github.com/gillvolt9-lab/open-voice-os)", forHTTPHeaderField: "User-Agent")
         if engine == .brave { request.setValue(key, forHTTPHeaderField: "X-Subscription-Token") }
         if engine == .tavily {
             request.httpMethod = "POST"

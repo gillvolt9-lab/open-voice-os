@@ -1,13 +1,13 @@
 import EventKit
 import Foundation
-import SaybarCore
+import OpenVoiceCore
 
 /// Looks things up in the Mac's own apps. Google, Outlook and iCloud accounts added to macOS show up here too.
 nonisolated enum Readers {
     static func calendar(days: Int) async throws -> String {
         let store = EKEventStore()
         guard try await store.requestFullAccessToEvents() else {
-            throw ChatError("Allow Saybar to read your calendar in System Settings.")
+            throw ChatError("Allow Open Voice OS to read your calendar in System Settings.")
         }
         let start = Calendar.current.startOfDay(for: Date())
         let end = Calendar.current.date(byAdding: .day, value: min(max(days, 1), 31), to: start) ?? start
@@ -25,7 +25,7 @@ nonisolated enum Readers {
     static func reminders() async throws -> String {
         let store = EKEventStore()
         guard try await store.requestFullAccessToReminders() else {
-            throw ChatError("Allow Saybar to use Reminders in System Settings.")
+            throw ChatError("Allow Open Voice OS to use Reminders in System Settings.")
         }
         let predicate = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: nil)
         let lines: [String] = await withCheckedContinuation { continuation in

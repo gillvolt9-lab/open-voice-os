@@ -1,6 +1,6 @@
 import AppKit
 import AVFoundation
-import SaybarCore
+import OpenVoiceCore
 import UserNotifications
 
 extension AgentAction {
@@ -107,7 +107,7 @@ extension AppModel {
             pending = run
             updateTask(run.task, .waiting, "Waiting for your review.")
             overlay = .confirm(action)
-            if run.scheduled { notify("Saybar needs your OK", run.request) }
+            if run.scheduled { notify("Open Voice OS needs your OK", run.request) }
         }
     }
 
@@ -243,7 +243,7 @@ extension AppModel {
             task.next = next
         }
         schedules = schedules + [task]
-        return "Scheduled for \(task.next.formatted(date: .abbreviated, time: .shortened)). Saybar must be running."
+        return "Scheduled for \(task.next.formatted(date: .abbreviated, time: .shortened)). Open Voice OS must be running."
     }
 
     /// Checks twice a minute. A schedule can look things up on its own; anything that writes waits for review.

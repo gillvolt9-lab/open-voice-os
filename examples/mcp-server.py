@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A minimal Saybar integration: one tool, standard library only.
+"""A minimal Open Voice OS integration: one tool, standard library only.
 
 Add it on the Integrations page:
   {"mcpServers": {"dice": {"command": "python3", "args": ["/path/to/mcp-server.py"]}}}

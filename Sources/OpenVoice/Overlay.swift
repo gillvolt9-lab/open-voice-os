@@ -1,16 +1,16 @@
 import AppKit
-import SaybarCore
+import OpenVoiceCore
 import SwiftUI
 
 extension Color {
-    /// Saybar's accent.
+    /// Open Voice OS's accent.
     static let ember = Color(red: 0.95, green: 0.45, blue: 0.22)
     static let panel = Color(red: 0.07, green: 0.06, blue: 0.06)
     static let card = Color(red: 0.13, green: 0.12, blue: 0.11)
     static let cardHeader = Color(red: 0.18, green: 0.16, blue: 0.15)
 }
 
-/// Saybar's mark: three voice bars in an ember tile.
+/// Open Voice OS's mark: three voice bars in an ember tile.
 struct LogoMark: View {
     var size: CGFloat = 22
 
@@ -25,7 +25,7 @@ struct LogoMark: View {
                     }
                 }
             }
-            .accessibilityLabel("Saybar")
+            .accessibilityLabel("Open Voice OS")
     }
 }
 
@@ -115,7 +115,7 @@ struct OverlayView: View {
                     .padding(.vertical, 5)
                     .background(Color.panel, in: shape)
                     .transition(.opacity)
-                    .help("Saybar is ready")
+                    .help("Open Voice OS is ready")
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
@@ -161,7 +161,7 @@ struct OverlayView: View {
         case .typing: "Silent mode"
         case .switcher: "Recent tasks"
         case .confirm: "Check before it happens"
-        case .message, .hidden: "Saybar"
+        case .message, .hidden: "Open Voice OS"
         }
     }
 

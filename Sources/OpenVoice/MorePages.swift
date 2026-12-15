@@ -1,4 +1,4 @@
-import SaybarCore
+import OpenVoiceCore
 import SwiftUI
 
 struct TasksView: View {
@@ -116,7 +116,7 @@ struct HelpView: View {
 
     var body: some View {
         List {
-            Section("How to use Saybar") {
+            Section("How to use Open Voice OS") {
                 ForEach(rows, id: \.0) { row in
                     LabeledContent(row.0, value: row.1)
                 }
