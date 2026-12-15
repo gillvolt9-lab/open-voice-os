@@ -22,6 +22,9 @@ On first run, allow the microphone and Accessibility. The app is signed only for
 for Accessibility again after a rebuild: remove the old Open Voice OS entry and add the new one.
 
 ## Using it
+Open Voice OS lives in the notch: the agent hangs from it, and a small tab stays there when idle. Click the tab
+to open the window. On a Mac without a notch it hangs from the menu bar instead.
+
 | Do this | What happens |
 |---|---|
 | Hold `⌘`, speak, release | text is typed into the front app |

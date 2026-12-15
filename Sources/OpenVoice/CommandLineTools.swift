@@ -10,6 +10,7 @@ import SwiftUI
 ///   --ask "<question>" [provider]       answers, using only web and weather lookups
 ///   --snapshot <folder>                 draws the screens to PNG files with sample data
 ///   --add-mcp <name> <url | command…>   adds an integration to mcp.json
+///   --make-icon <folder.iconset>         draws the app icon in every size macOS asks for
 enum CommandLineTools {
     static func run(_ arguments: [String]) {
         Task { @MainActor in
@@ -78,6 +79,8 @@ enum CommandLineTools {
                 ("listening", .listening(.dictation, handsFree: false)),
                 ("message", .message(title: "Answer", body: "Short.")), ("hidden", .hidden),
             ]
+            let screens = NSScreen.screens.map { "\(Int($0.frame.width))x\(Int($0.frame.height)) notch=\(Int($0.safeAreaInsets.top))" }
+            print("screens: \(screens.joined(separator: ", ")); agent hangs from y=\(Int(Notch.top))")
             for (name, state) in states {
                 model.overlay = state
                 panel.update(state, floating: false)
@@ -85,6 +88,21 @@ enum CommandLineTools {
                 print("\(name): visible=\(panel.isVisible) height=\(Int(panel.frame.height)) "
                       + "clickThrough=\(panel.ignoresMouseEvents)")
             }
+        case "--make-icon":
+            let folder = URL(fileURLWithPath: value)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            for points in [16, 32, 128, 256, 512] {
+                for scale in [1, 2] {
+                    let pixels = CGFloat(points * scale)
+                    let renderer = ImageRenderer(content: AppIconArt().frame(width: pixels, height: pixels))
+                    renderer.scale = 1
+                    guard let image = renderer.cgImage,
+                          let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+                    else { throw ChatError("Couldn't draw the \(points)pt icon.") }
+                    try png.write(to: folder.appendingPathComponent("icon_\(points)x\(points)\(scale == 2 ? "@2x" : "").png"))
+                }
+            }
+            print("Wrote the icon to \(folder.path)")
         case "--add-mcp":
             guard arguments.count > 2 else { throw ChatError("Usage: --add-mcp <name> <url | command…>") }
             let config = arguments[2].hasPrefix("http")
@@ -188,5 +206,22 @@ enum CommandLineTools {
         guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
         host.cacheDisplay(in: host.bounds, to: bitmap)
         try bitmap.representation(using: .png, properties: [:])?.write(to: url)
+    }
+}
+
+/// The app icon: the logo on a soft dark tile, with room around it the way macOS icons have.
+private struct AppIconArt: View {
+    var body: some View {
+        GeometryReader { geometry in
+            let side = geometry.size.width
+            ZStack {
+                RoundedRectangle(cornerRadius: side * 0.225)
+                    .fill(Color.panel)
+                    .frame(width: side * 0.8, height: side * 0.8)
+                    .shadow(color: .black.opacity(0.35), radius: side * 0.02, y: side * 0.01)
+                LogoMark(size: side * 0.5)
+            }
+            .frame(width: side, height: side)
+        }
     }
 }

@@ -25,6 +25,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             panel.update(model.overlay, floating: model.preferences.floatingBar)
         }
         model.onCreatePrompt = { [weak self] in self?.createPrompt() }
+        model.onOpenWindow = {
+            NSApp.activate()
+            NSApp.windows.first { $0.title == "Open Voice OS" }?.makeKeyAndOrderFront(nil)
+        }
         model.hotkeys.start()
         model.startScheduler()
         if model.preferences.floatingBar { panel.update(.hidden, floating: true) }

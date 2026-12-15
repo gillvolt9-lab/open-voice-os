@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+- The agent hangs from the notch (below the menu bar on Macs without one) and starts there when the app opens;
+  click its tab to open the window.
+- An app icon, and a tidier Home screen.
+
 ## 0.3.0
 - Recordings can run up to 240 minutes (default 60, was fixed at 20).
 - Hands-free can end by itself after a pause.

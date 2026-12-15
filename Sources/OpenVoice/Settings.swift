@@ -23,8 +23,8 @@ nonisolated struct Preferences: Codable, Sendable {
     var typingSpeed = 40.0
     var voice = ""
     var speechRate = 0.5
-    var floatingBar = false
-    var startHidden = false
+    var floatingBar = true
+    var startHidden = true
     var quickAdd = false
     var codingAgents = false
     var codingFolder = ""

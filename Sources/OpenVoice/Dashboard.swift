@@ -95,7 +95,7 @@ private struct Tile: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: Look.corner))
         .accessibilityElement(children: .combine)
     }
 }
@@ -104,7 +104,7 @@ private struct StatRow: View {
     let insights: Insights
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Look.gap) {
             Tile(value: insights.totalWords.formatted(), label: "Words spoken")
             Tile(value: insights.wordsPerMinute.formatted(), label: "Words per minute")
             Tile(value: "\(Int(insights.minutesSaved.rounded())) min", label: "Saved vs typing")
@@ -113,40 +113,69 @@ private struct StatRow: View {
     }
 }
 
+/// Spacing and corners used on every screen, so the window feels like one piece.
+private enum Look {
+    static let corner: CGFloat = 12
+    static let gap: CGFloat = 12
+}
+
 private struct HomeView: View {
     let model: AppModel
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Text("Speak instead of typing").font(.title2.bold())
-                shortcut(model.preferences.dictationKey, "Dictate into any app",
-                         "Hold and speak, then release. Double-tap to go hands-free.")
-                shortcut(model.preferences.agentKey, "Ask, edit or act",
-                         "Ask a question, say what to change in selected text, or ask for a reminder.")
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(spacing: Look.gap) {
+                    LogoMark(size: 40)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Open Voice OS").font(.title2.bold())
+                        Text("Speak instead of typing").foregroundStyle(.secondary)
+                    }
+                }
+                HStack(alignment: .top, spacing: Look.gap) {
+                    ShortcutCard(
+                        key: model.preferences.dictationKey, title: "Dictate into any app",
+                        detail: "Hold and speak, then release. Double-tap to go hands-free.")
+                    ShortcutCard(
+                        key: model.preferences.agentKey, title: "Ask, edit or act",
+                        detail: "Ask a question, change selected text, or set a reminder.")
+                }
                 StatRow(insights: Insights(entries: model.history, typingSpeed: model.preferences.typingSpeed))
                 if !model.lastText.isEmpty {
-                    GroupBox("Last result") {
-                        Text(model.lastText).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Last result").font(.headline)
+                        Text(model.lastText)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(Look.gap + 2)
+                            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: Look.corner))
                     }
                 }
             }
-            .padding(20)
+            .padding(24)
         }
     }
+}
 
-    private func shortcut(_ key: TriggerKey, _ title: String, _ detail: String) -> some View {
-        HStack(spacing: 14) {
+private struct ShortcutCard: View {
+    let key: TriggerKey
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
             Text(key.title)
-                .font(.system(.body, design: .monospaced).bold())
-                .frame(width: 90)
-                .padding(.vertical, 8)
-                .background(Color.ember.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
-            VStack(alignment: .leading) {
-                Text(title).font(.headline)
-                Text(detail).foregroundStyle(.secondary)
-            }
+                .font(.system(.callout, design: .monospaced).bold())
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Color.ember.opacity(0.18), in: RoundedRectangle(cornerRadius: 7))
+            Text(title).font(.headline)
+            Text(detail).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
+        .padding(16)
+        .frame(maxWidth: .infinity, minHeight: 130, alignment: .topLeading)
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: Look.corner))
+        .accessibilityElement(children: .combine)
     }
 }
 

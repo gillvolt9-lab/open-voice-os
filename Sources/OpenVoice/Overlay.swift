@@ -29,6 +29,20 @@ struct LogoMark: View {
     }
 }
 
+/// Where the agent hangs from. On a Mac with a notch it joins the notch and starts below it; on any other
+/// screen it hangs from the bottom of the menu bar.
+enum Notch {
+    static var screen: NSScreen? { NSScreen.screens.first { $0.safeAreaInsets.top > 0 } ?? NSScreen.main }
+
+    /// Height of the notch, or 0 when there isn't one.
+    static var inset: CGFloat { screen?.safeAreaInsets.top ?? 0 }
+
+    static var top: CGFloat {
+        guard let screen else { return 0 }
+        return inset > 0 ? screen.frame.maxY : screen.visibleFrame.maxY
+    }
+}
+
 /// A panel that drops from the menu bar. It never takes focus unless there is something to edit.
 /// The window is a fixed, clear canvas so SwiftUI can animate the panel freely inside it.
 final class OverlayPanel: NSPanel {
@@ -72,7 +86,8 @@ final class OverlayPanel: NSPanel {
     func update(_ state: OverlayState, floating: Bool) {
         removal?.cancel()
         takesKeyboard = state.takesKeyboard
-        ignoresMouseEvents = !state.hasControls
+        // An idle tab can be clicked; while listening or working the mouse goes straight through.
+        ignoresMouseEvents = !(state.hasControls || (!state.isVisible && floating))
         // Ordering out is how a panel gives the keyboard back.
         if !takesKeyboard, isKeyWindow { orderOut(nil) }
         if case .hidden = state, !floating {
@@ -83,10 +98,10 @@ final class OverlayPanel: NSPanel {
             }
             return
         }
-        if !isVisible, let screen = NSScreen.main {
+        if !isVisible, let screen = Notch.screen {
             setFrameOrigin(NSPoint(
                 x: screen.frame.midX - Self.canvas.width / 2,
-                y: screen.visibleFrame.maxY - frame.height))
+                y: Notch.top - frame.height))
         }
         if takesKeyboard { makeKeyAndOrderFront(nil) } else { orderFrontRegardless() }
     }
@@ -112,10 +127,16 @@ struct OverlayView: View {
             } else if model.preferences.floatingBar {
                 LogoMark(size: 18)
                     .padding(.horizontal, 18)
-                    .padding(.vertical, 5)
+                    .padding(.top, 5 + Notch.inset)
+                    .padding(.bottom, 5)
                     .background(Color.panel, in: shape)
+                    .contentShape(Rectangle())
+                    .onTapGesture { model.onOpenWindow() }
                     .transition(.opacity)
-                    .help("Open Voice OS is ready")
+                    .help("Open Voice OS is ready. Click to open the window.")
+                    .accessibilityElement()
+                    .accessibilityLabel("Open Voice OS")
+                    .accessibilityAddTraits(.isButton)
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
@@ -141,7 +162,7 @@ struct OverlayView: View {
             }
             content.transition(.opacity.combined(with: reduceMotion ? .identity : .scale(scale: 0.96, anchor: .top)))
         }
-        .padding(14)
+        .padding(EdgeInsets(top: 14 + Notch.inset, leading: 14, bottom: 14, trailing: 14))
         .frame(width: 400, alignment: .leading)
         .background(Color.panel, in: shape)
         .overlay(alignment: .bottom) {

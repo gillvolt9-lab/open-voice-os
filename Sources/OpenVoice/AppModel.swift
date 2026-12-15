@@ -78,6 +78,7 @@ final class AppModel {
     @ObservationIgnored let hooks: Hooks
     @ObservationIgnored let folder: URL
     @ObservationIgnored var onCreatePrompt: () -> Void = {}
+    @ObservationIgnored var onOpenWindow: () -> Void = {}
     @ObservationIgnored var pending: AgentRun?
     @ObservationIgnored var exchange: (date: Date, request: String, answer: String, untrusted: Bool)?
     @ObservationIgnored var sources = ""
