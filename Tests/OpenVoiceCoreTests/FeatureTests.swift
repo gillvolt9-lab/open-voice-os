@@ -224,6 +224,18 @@ private func json(_ action: String, _ args: String = "{}") -> String {
         #expect(await !deny.allows(action))
     }
 
+    @Test func manyProgramsReadingInputAtOnceAllFinish() async throws {
+        // More programs than cores, all waiting on their input, as on a small build machine.
+        let count = ProcessInfo.processInfo.activeProcessorCount * 4
+        let results = try await withThrowingTaskGroup(of: String.self) { group in
+            for index in 0..<count {
+                group.addTask { try await Shell.run("/bin/cat", [], input: "n\(index)", timeout: 20) }
+            }
+            return try await group.reduce(into: Set<String>()) { $0.insert($1) }
+        }
+        #expect(results.count == count)
+    }
+
     @Test func aBackgroundChildCannotHoldAHookOpen() async throws {
         let started = Date()
         let output = try await Shell.run("/bin/sh", ["-c", "sleep 5 & echo hi"], timeout: 10)

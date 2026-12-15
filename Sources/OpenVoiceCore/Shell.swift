@@ -6,10 +6,16 @@ public enum Shell {
         _ path: String, _ arguments: [String], input: String = "", environment: [String: String] = [:],
         directory: String? = nil, timeout: TimeInterval = 60
     ) async throws -> String {
-        try await Task.detached {
-            try blocking(
-                path, arguments, input: input, environment: environment, directory: directory, timeout: timeout)
-        }.value
+        // A thread of its own: waiting on a program must never use up the shared pool that async work needs.
+        try await withCheckedThrowingContinuation { continuation in
+            Thread.detachNewThread {
+                continuation.resume(with: Result {
+                    try blocking(
+                        path, arguments, input: input, environment: environment, directory: directory,
+                        timeout: timeout)
+                })
+            }
+        }
     }
 
     private static func blocking(
@@ -17,7 +23,9 @@ public enum Shell {
         directory: String?, timeout: TimeInterval
     ) throws -> String {
         let process = Process()
-        let stdin = Pipe(), stdout = Pipe(), stderr = Pipe()
+        let stdout = Pipe(), stderr = Pipe()
+        let stdin = try inputHandle(input)
+        defer { if stdin !== FileHandle.nullDevice { try? stdin.close() } }
         process.executableURL = URL(fileURLWithPath: path)
         process.arguments = arguments
         if let directory { process.currentDirectoryURL = URL(fileURLWithPath: directory, isDirectory: true) }
@@ -31,13 +39,6 @@ public enum Shell {
         let exited = DispatchSemaphore(value: 0)
         process.terminationHandler = { _ in exited.signal() }
         try process.run()
-
-        let writing = stdin.fileHandleForWriting
-        _ = fcntl(writing.fileDescriptor, F_SETNOSIGPIPE, 1)
-        DispatchQueue.global().async {
-            try? writing.write(contentsOf: Data(input.utf8))
-            try? writing.close()
-        }
         if exited.wait(timeout: .now() + timeout) == .timedOut {
             kill(process.processIdentifier, SIGKILL)
             _ = output.finish()
@@ -51,6 +52,18 @@ public enum Shell {
             throw ChatError(message.isEmpty ? "The program failed (status \(process.terminationStatus))." : message)
         }
         return String(decoding: text, as: UTF8.self)
+    }
+
+    /// The program's standard input. A file, not a pipe: it needs no second thread to feed it, and the
+    /// program always sees the end of the input. The file is removed once open, so nothing is left behind.
+    private static func inputHandle(_ input: String) throws -> FileHandle {
+        if input.isEmpty { return FileHandle.nullDevice }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("openvoice-\(UUID().uuidString)")
+        guard FileManager.default.createFile(
+            atPath: file.path, contents: Data(input.utf8), attributes: [.posixPermissions: 0o600])
+        else { throw ChatError("Couldn't prepare the program's input.") }
+        defer { try? FileManager.default.removeItem(at: file) }
+        return try FileHandle(forReadingFrom: file)
     }
 
     /// Gathers one pipe's bytes on the side.
